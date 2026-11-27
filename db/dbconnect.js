@@ -1,0 +1,20 @@
+//환경 변수 불러오기
+require('dotenv').config();
+
+//my sql 모듈 불러오기
+const mysql = require('mysql2/promise');
+
+//db 연결 설정
+const dbConfig = {
+    host: process.env.DBHOST,
+    user: process.env.DBUSER,
+    password: process.env.DBPASSWORD,
+    database: process.env.DATEBASE,
+    connectionLimit: 5
+};
+
+//데이터베이스 연결 폴 생성
+const connPool = mysql.createPool(dbConfig);
+
+//모듈 내보내기
+module.exports = connPool;
