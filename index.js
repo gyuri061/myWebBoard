@@ -37,6 +37,7 @@ app.use(session({
         maxAge: 1000 * 60 * 60 *24 //세션 유효기간 1일
     }
 }));
+
 //라우터 미들웨어 등록
 app.use('/User', require('./routes/userRoutes'));
 app.use('/Board', require('./routes/boardRouter'));

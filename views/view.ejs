@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>글 상세보기</title>
+</head>
+<style>
+    table { width: 500px;}
+</style>
+<body>
+    <h1>글 상세보기</h1>
+        <table>
+            <tr>
+                <td>작성자</td>
+                <td><%= rows.userid %></td>
+            </tr>
+            <tr>
+                <td>제목</td>
+                <td><%= rows.title %></td>
+            </tr>
+            <tr>
+                <td>작성일</td>
+                <td><%= rows.reg_date %></td>
+            </tr>
+            <tr>
+                <td>조회수</td>
+                <td><%= rows.hit %></td>
+            </tr>
+            <tr>
+                <td>내용</td>
+                <!-- %= 을 %-로 수정하면 html 출력-->
+                 <!-- %- include ('file) % -->
+                <td><%- rows.content %></td>
+            </tr>
+        </table>
+        <table>
+            <tr>
+                <td width="50%"><a href="/Board/edit/<%= rows.idx %>">[수정]</a></td>
+                <td width="50%"><a href="/Board/del/<%= rows.idx %>">[삭제]</a></td>
+            </tr> 
+            <tr>
+                <td colspan="2"><a href="/Board/list">[목록]</a></td>
+            </tr>
+        </table>
+</body>
+</html>
