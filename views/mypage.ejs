@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마이페이지</title>
+</head>
+<link rel="stylesheet" href="/CSS/style.css">
+<style>
+    .menu { display: flex; margin: 30px 0 20px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+    .menu a { flex: 1; padding: 20px 0; text-align: center; text-decoration: none; color: #222; }
+    .menu a + a { border-left: 1px solid #ddd; }
+    .menu a.on { background:var(--surface-hover); font-weight: bold; }
+    .menu svg { display: block; margin: 0 auto 10px; }
+</style>
+<body>
+    <%- include('header') %>
+    <h1>마이페이지</h1>
+    <div class="my-nav">
+        <input type="button" value="< 게시판 선택" onclick="location.href='/Board'">
+        <input type="button" value="로그아웃" onclick="location.href='/User/logout'">
+    </div>
+
+    <!-- 기본 프로필 (사람 실루엣) -->
+    <div class="my-profile">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+            <defs><clipPath id="circle"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+            <g clip-path="url(#circle)">
+                <rect width="120" height="120" fill="#ddd"/>
+                <circle cx="60" cy="46" r="22" fill="#999"/>
+                <ellipse cx="60" cy="116" rx="42" ry="40" fill="#999"/>
+            </g>
+        </svg>
+
+        <div class="my-info">
+            <p>아이디: <%= user.userid %></p>
+            <p>이름: <%= user.name %></p>
+            <p>로그인 시각: <%= loginTime %></p>
+            <input type="button" value="회원 정보 수정" onclick="location.href='/User/mypage/edit'">
+        </div>
+    </div>
+
+    <!-- 하단 메뉴 -->
+    <div class="menu">
+        <a href="/User/mypage?tab=posts" class="<%= tab === 'posts' ? 'on' : '' %>">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+                <rect x="4" y="1" width="28" height="34" rx="4" fill="#84aef8"/>
+                <path d="M10 10h16M10 17h10" stroke="#2b3a55" stroke-width="3"/>
+            </svg>
+            내가 쓴 글
+        </a>
+        <a href="/User/mypage?tab=comments" class="<%= tab === 'comments' ? 'on' : '' %>">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+                <path d="M18 1a17 17 0 1 1-8 32L2 35l1-9A17 17 0 0 1 18 1z" fill="#57b8bb"/>
+                <circle cx="11" cy="18" r="2.5" fill="#1d4647"/>
+                <circle cx="18" cy="18" r="2.5" fill="#1d4647"/>
+                <circle cx="25" cy="18" r="2.5" fill="#1d4647"/>
+            </svg>
+            댓글 단 글
+        </a>
+        <a href="/User/mypage?tab=likes" class="<%= tab === 'likes' ? 'on' : '' %>">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+                <path d="M18 33C-8 17 7-5 18 9C29-5 44 17 18 33z" fill="#d1a03f"/>
+            </svg>
+            좋아요 누른 글
+        </a>
+    </div>
+
+    <% if (tab) { %>
+    <h3><%= { posts: '내가 쓴 글', comments: '댓글 단 글', likes: '좋아요 누른 글' }[tab] %> (<%= totalCount %>개)</h3>
+
+    <table>
+        <tr>
+            <th>번호</th>
+            <% if (tab !== 'posts') { %><th>작성자</th><% } %>
+            <th>제목</th>
+            <% if (tab === 'posts') { %><th>작성일</th><th>조회수</th><% } %>
+            <% if (tab === 'comments') { %><th>내가 쓴 댓글</th><% } %>
+        </tr>
+        <% for (let i = 0; i < list.length; i++) {
+            let row = list[i];
+        %>
+        <tr>
+            <td><%= row.idx %></td>
+            <% if (tab !== 'posts') { %><td><%= row.userid %></td><% } %>
+            <td><a href="/Board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <% if (tab === 'posts') { %><td><%= row.reg_date %></td><td><%= row.hit %></td><% } %>
+            <% if (tab === 'comments') { %><td><%= row.content %></td><% } %>
+        </tr>
+        <% } %>
+    </table>
+
+    <% if (list.length === 0) { %>
+    <p>아직 글이 없어요.</p>
+    <% } %>
+
+    <table>
+        <tr>
+            <td width="50%">
+                <% if (page > 0) { %>
+                <a href="/User/mypage?tab=<%= tab %>&page=<%= page - 1 %>">[이전]</a>
+                <% } %>
+            </td>
+            <td width="50%" style="text-align: right;">
+                <% if (page + 1 < totalPage) { %>
+                <a href="/User/mypage?tab=<%= tab %>&page=<%= page + 1 %>">[다음]</a>
+                <% } %>
+            </td>
+        </tr>
+    </table>
+    <% } %>
+</body>
+</html>

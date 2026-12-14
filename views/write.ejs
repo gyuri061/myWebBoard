@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글쓰기</title>
 </head>
+<link rel="stylesheet" href="/CSS/style.css">
 <body>
-    <h1>글쓰기</h1>
-    <form name="write" action="" method="post">
+    <h1><%= boardName %>글쓰기</h1>
+    <form name="write" action="" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="type" value="<%= type %>">
         <table>
             <tr>
                 <td>작성자</td>
-                <td><input type="text" name="userid" placeholder="아이디 입력" required></td>
+                <td><input type="text" name="userid" value="<%= loginUser %>" readonly></td>
             </tr>
             <tr>
                 <td>제목</td>
@@ -22,7 +24,19 @@
                 <td><textarea name="content" cols="30" rows="10" placeholder="내용 입력" required></textarea></td>
             </tr>
             <tr>
-                <td colspan="2"><input type="reset" value="초기화"><input type="submit" value="글쓰기"></td>
+                <td>첨부파일</td>
+                <td>
+                    <input type="file" name="files" multiple
+                           accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.zip,.docx,.xlsx,.pptx,.hwp">
+                    <br><small>최대 5개, 개당 5MB</small>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <input type="reset" value="초기화">
+                    <input type="submit" value="글쓰기"><br><br>
+                    <input type="button" value="목록으로" onclick="location.href='/Board/<%= type %>'">
+                </td>
             </tr>
         </table>
     </form>

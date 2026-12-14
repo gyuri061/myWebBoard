@@ -5,15 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>로그인</title>
 </head>
+<link rel="stylesheet" href="/CSS/style.css">
 <body>
+    <img class="login-logo" src="/images/logo.png" alt="DailyCommit">
     <h1>로그인</h1>
     <% if (error) { %>   
         <p><%= msg %></p>
         <button onclick="history.go(-1)">뒤로가기</button>
     <%} else { %>
         <p><%= name %>님, 방문을 환영합니다! </p>
-        <button onclick="location.href='/User/login'">정보 확인</button>
+        <button onclick="location.href='/Board'">게시판으로 이동</button> <!--로그인 후 게시판 이동-->
         
+    <% } %>
+
+    <% if (!error) { %>
+    <script>
+        setTimeout(() => location.replace('/Board'), 1000);
+    </script>
     <% } %>
 </body>
 </html>

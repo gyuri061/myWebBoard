@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데일리커밋</title>
+</head>
+<link rel="stylesheet" href="/CSS/style.css">
+<style>
+    .board-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .board-card { display: block; padding: 16px; border: 1px solid #ccc; border-radius: 8px;
+                  text-decoration: none; color: inherit; }
+    .board-card:hover { background: var(--surface-hover); }
+    .board-card h2 { margin: 0 0 8px; }
+    .board-card p { margin: 4px 0; font-weight: var(--fw-light);}
+</style>
+<body>
+    <%- include('header') %>
+    <p class="slogan">매일의 성장을 일상에 커밋하다.</p>
+    <h1>게시판</h1>
+    <div class="topbar">
+        <div class="topbar-right">
+            <strong><%= loginUser %>님</strong>
+            <input type="button" value="로그아웃" onclick="location.href='/User/logout'">
+            <input type="button" value="마이페이지" onclick="location.href='/User/mypage'">
+        </div>
+    </div>
+
+    <div class="board-list">
+        <% for (const key of Object.keys(boards)) { %>
+        <a class="board-card" href="/Board/<%= key %>">
+            <h2><%= boards[key].name %></h2>
+            <p><%= boards[key].desc %></p>
+            <p>글 <%= countMap[key] || 0 %>개 <%= boards[key].anonymous ? ' · 익명' : '' %></p>
+        </a>
+        <% } %>
+    </div>
+</body>
+</html>

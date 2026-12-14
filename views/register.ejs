@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>회원가입</title>
 </head>
+<link rel="stylesheet" href="/CSS/style.css">
 <body>
+    <%- include('header') %>
     <h1>회원가입</h1>
+    <% if (typeof error !== 'undefined' && error) { %><p><%= msg %></p><% } %>
     <form name="reg" action="" method="post">
         <table>
             <tr>
@@ -26,9 +29,12 @@
                 <td><input type="email" name="email" placeholder="사용할 이메일 주소 입력" required></td>
             </tr>
             <tr>
-                <td colspan="2"><input type="reset" value="초기화"><input type="submit" value="가입"></td>
+                <td colspan="2">
+                    <input type="reset" value="초기화">
+                    <input type="submit" class="btn-red" value="가입"></td>
             </tr>
         </table>
     </form>
+    <p><a href="/User/login">← 로그인으로 돌아가기</a></p>
 </body>
 </html>

@@ -1,47 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글 상세보기</title>
+    <link rel="stylesheet" href="/CSS/style.css">
 </head>
-<style>
-    table { width: 500px;}
-</style>
 <body>
-    <h1>글 상세보기</h1>
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><%= rows.userid %></td>
-            </tr>
-            <tr>
-                <td>제목</td>
-                <td><%= rows.title %></td>
-            </tr>
-            <tr>
-                <td>작성일</td>
-                <td><%= rows.reg_date %></td>
-            </tr>
-            <tr>
-                <td>조회수</td>
-                <td><%= rows.hit %></td>
-            </tr>
-            <tr>
-                <td>내용</td>
-                <!-- %= 을 %-로 수정하면 html 출력-->
-                 <!-- %- include ('file) % -->
-                <td><%- rows.content %></td>
-            </tr>
-        </table>
-        <table>
-            <tr>
-                <td width="50%"><a href="/Board/edit/<%= rows.idx %>">[수정]</a></td>
-                <td width="50%"><a href="/Board/del/<%= rows.idx %>">[삭제]</a></td>
-            </tr> 
-            <tr>
-                <td colspan="2"><a href="/Board/list">[목록]</a></td>
-            </tr>
-        </table>
+    <%- include('header') %>
+    <%
+    //작성일을 '2026-12-12 19:50' 모양으로 표시
+    let regDate = rows.reg_date;
+    if (regDate instanceof Date) regDate = regDate.toLocaleString('sv-SE').slice(0, 16);
+    %>
+   <div class="post-page">
+    <div class="post-board">
+        <h1><%= boardName %></h1>
+    </div>
+
+    <div class="post-wrap">
+        <!-- 본문 -->
+        <article class="post">
+            <div class="post-head">
+                <div>
+                    <div class="writer">
+                        <% if (anonymous) { %>
+                            익명<%= rows.isMine ? ' (내 글)' : '' %>
+                        <% } else { %>
+                            <a href="/User/profile/<%= encodeURIComponent(rows.userid) %>?from=<%= rows.idx %>&bp=<%= page %>"><%= rows.userid %></a>
+                        <% } %>
+                    </div>
+                    <div class="sub"><%= regDate %> · 조회 <%= rows.hit %></div>
+                </div>
+                <% if (rows.isMine) { %>
+                <div class="actions">
+                    <a href="/Board/edit/<%= rows.idx %>">수정</a>
+                    <a href="/Board/del/<%= rows.idx %>">삭제</a>
+                </div>
+                <% } %>
+            </div>
+
+            <h2 class="post-title"><%= rows.title %></h2>
+            <div class="post-content"><%- rows.content %></div>
+
+            <!-- 첨부파일 -->
+            <% if (files.length > 0) { %>
+                <div class="post-files">
+                    <% for (const f of files) { %>
+                        <% if (f.is_image) { %>
+                            <p><img src="/Board/file/<%= f.idx %>" alt="<%= f.orig_name %>"></p>
+                        <% } %>
+                    <% } %>
+                    <ul>
+                        <% for (const f of files) { %>
+                            <li>
+                                📎 <a href="/Board/file/<%= f.idx %>?download=1"><%= f.orig_name %></a>
+                                <span class="sub">(<%= Math.max(1, Math.round(f.size / 1024)) %>KB)</span>
+                            </li>
+                        <% } %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <div class="post-count">
+                <span class="count-like">♥ <%= likeCount %></span>
+                <span class="count-comment">💬 <%= comments.length %></span>
+            </div>
+
+            <!-- 좋아요 -->
+            <form action="/Board/like/<%= rows.idx %>?page=<%= page %>" method="post">
+                <button type="submit" class="like-btn<%= liked ? ' on' : '' %>"><%= liked ? '♥' : '♡' %> 좋아요</button>
+            </form>
+        </article>
+
+        <!-- 댓글 -->
+        <% for (const c of comments) { %>
+            <div class="comment">
+                <div class="comment-head">
+                    <strong>
+                        <% if (anonymous) { %>
+                            익명
+                        <% } else { %>
+                            <a href="/User/profile/<%= encodeURIComponent(c.userid) %>?from=<%= rows.idx %>&bp=<%= page %>"><%= c.userid %></a>
+                        <% } %>
+                    </strong>
+                    <% if (c.isMine) { %>
+                    <form action="/Board/comment/del/<%= rows.idx %>/<%= c.idx %>?page=<%= page %>" method="post">
+                        <button type="submit" class="text-btn">삭제</button>
+                    </form>
+                    <% } %>
+                </div>
+                <p class="comment-text"><%= c.content %></p>
+                <div class="sub"><%= c.reg_date %></div>
+            </div>
+        <% } %>
+
+        <!-- 댓글 입력 -->
+            <form class="comment-form" action="/Board/comment/<%= rows.idx %>?page=<%= page %>" method="post">
+                <textarea name="content" rows="1" maxlength="500" placeholder="댓글을 입력하세요." required></textarea>
+                <button type="submit">등록</button>
+            </form>
+
+    <a class="btn list-btn" href="/Board/<%= type %>/<%= page %>">☰ 글 목록</a>
+</div>
 </body>
 </html>

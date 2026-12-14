@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>회원가입</title>
 </head>
+<link rel="stylesheet" href="/CSS/style.css">
 <body>
+    <%- include('header') %>
     <h1>회원가입</h1>
     <!--ejs에 자바스크립트 코드를 혼합 작성 가능-->
     <% if (error) { %>   
@@ -13,7 +15,13 @@
         <button onclick="history.go(-1)">뒤로가기</button>
     <%} else { %>
         <p><%= name %>님, 가입을 환영합니다! </p>
-        <button onclick="location.href='/User/login'">로그인</button>
+        <button onclick="location.href='/User/login'">게시판으로 이동</button>
+    <% } %>
+
+    <% if (!error) { %>
+    <script>
+        setTimeout(() => location.replace('/Board/'), 1000);
+    </script>
     <% } %>
 </body>
 </html>

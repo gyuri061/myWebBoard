@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원 정보 수정</title>
+    <link rel="stylesheet" href="/CSS/style.css">
+</head>
+<body>
+    <%- include('header') %>
+
+    <!-- 왼쪽 상단: 마이페이지로 돌아가기 -->
+    <div class="topbar">
+        <input type="button" value="< 마이페이지" onclick="location.href='/User/mypage'">
+    </div>
+
+    <div class="edit-page">
+        <h1>회원 정보 수정</h1>
+
+        <!-- 변경 결과 안내 (있을 때만) -->
+        <% if (msg) { %>
+            <p><strong><%= msg %></strong></p>
+        <% } %>
+
+        <!-- 이름 -->
+        <form class="edit-box" action="/User/mypage/edit/name" method="post">
+            <div class="edit-fields">
+                <div class="edit-field">
+                    <label for="name">이름</label>
+                    <input type="text" id="name" name="name" value="<%= user.name %>" required>
+                </div>
+            </div>
+            <input type="submit" value="수정">
+        </form>
+
+        <!-- 이메일 -->
+        <form class="edit-box" action="/User/mypage/edit/email" method="post">
+            <div class="edit-fields">
+                <div class="edit-field">
+                    <label for="email">이메일</label>
+                    <input type="email" id="email" name="email" value="<%= user.email %>" required>
+                </div>
+            </div>
+            <input type="submit" value="수정">
+        </form>
+
+        <!-- 암호 (두 줄) -->
+        <form class="edit-box" action="/User/mypage/edit/password" method="post">
+            <div class="edit-fields">
+                <div class="edit-field">
+                    <label for="passwd">현재 암호</label>
+                    <input type="password" id="passwd" name="passwd" required>
+                </div>
+                <div class="edit-field">
+                    <label for="newPasswd">새 암호</label>
+                    <input type="password" id="newPasswd" name="newPasswd" required>
+                </div>
+            </div>
+            <input type="submit" value="수정">
+        </form>
+    </div>
+</body>
+</html>

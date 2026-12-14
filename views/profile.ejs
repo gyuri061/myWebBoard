@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로필</title>
+</head>
+<link rel="stylesheet" href="/CSS/style.css">
+<body>
+    <h1>프로필</h1>
+        <div style="position: absolute; top: 16px; left: 16px;">
+            <% if (from) { %>
+                <input type="button" value="돌아가기" onclick="location.href='/Board/view/<%= from %>?page=<%= bp %>'">
+            <% } else { %>
+                <input type="button" value="돌아가기" onclick="location.href='/Board'">
+            <% } %>
+            <input type="button" value="게시판" onclick="location.href='/Board'">
+        </div>
+
+    <!-- 기본 프로필 (사람 실루엣) -->
+    <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs><clipPath id="circle"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+        <g clip-path="url(#circle)">
+            <rect width="120" height="120" fill="#ddd"/>
+            <circle cx="60" cy="46" r="22" fill="#999"/>
+            <ellipse cx="60" cy="116" rx="42" ry="40" fill="#999"/>
+        </g>
+    </svg>
+
+    <p>아이디: <%= user.userid %></p>
+    <p>이름: <%= user.name %></p>
+    <p>이메일: <%= user.email %></p>
+    <br><br>
+    <h2><%= user.userid %>님이 쓴 글 (<%= totalCount %>개)</h2>
+    <% if (posts.length === 0) { %>
+        <p>작성한 글이 없습니다.</p>
+    <% } else { %>
+    <table>
+        <tr><th>번호</th><th>제목</th><th>작성일</th><th>조회수</th></tr>
+        <% for (const post of posts) { %>
+        <tr class="row" onclick="location.href='/Board/view/<%= post.idx %>'">
+            <td><%= post.idx %></td>
+            <td><%= post.title %></td>
+            <td><%= post.reg_date %></td>
+            <td><%= post.hit %></td>
+        </tr>
+        <% } %>
+    </table>
+    <p>
+        <% if (page > 0) { %>
+            <a href="/User/profile/<%= encodeURIComponent(user.userid) %>?page=<%= page - 1 %>&from=<%= from %>&bp=<%= bp %>">[이전]</a>
+        <% } %>
+        <% if (page + 1 < totalPage) { %>
+            <a href="/User/profile/<%= encodeURIComponent(user.userid) %>?page=<%= page + 1 %>&from=<%= from %>&bp=<%= bp %>">[다음]</a>
+        <% } %>
+    </p>
+    <% } %>
+</body>
+</html>

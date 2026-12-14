@@ -1,15 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>게시판</title>
+    <title><%= boardName %></title>
 </head>
+<link rel="stylesheet" href="/CSS/style.css">
 <style>
-    table { width: 600px;}
+        tr.row { cursor: pointer; }
+        button { padding: 4px 12px; cursor: pointer; }
 </style>
 <body>
-    <h1>게시판</h1>
+    <%- include('header') %>
+    <h1><%= boardName %></h1>
+    <div class="topbar">
+        <input type="button" value="< 게시판 선택" onclick="location.href='/Board'">
+        <div class="topbar-right">
+            <strong><%= loginUser %>님</strong>
+            <input type="button" value="로그아웃" onclick="location.href='/User/logout'">
+            <input type="button" value="마이페이지" onclick="location.href='/User/mypage'">
+        </div>
+    </div>
+
+
+    <!-- 검색 + 정렬 (이 게시판 안에서만) -->
+    <form action="/Board/<%= type %>" method="get">
+        <input type="button" class="btn-red" value="글쓰기" onclick="location.href='/Board/write?type=<%= type %>'">
+        <select name="field">
+            <option value="all"    <%= field === 'all' ? 'selected' : '' %>>제목+내용</option>
+            <option value="title"  <%= field === 'title' ? 'selected' : '' %>>제목</option>
+            <% if (!anonymous) { %>
+            <option value="userid" <%= field === 'userid' ? 'selected' : '' %>>작성자</option>
+            <% } %>
+        </select>
+        <input type="text" name="q" value="<%= q %>" placeholder="검색어 입력">
+        <button type="submit">검색</button>
+        <select name="sort" onchange="this.form.submit()">
+            <option value="latest"   <%= sort === 'latest' ? 'selected' : '' %>>최근순</option>
+            <option value="oldest"   <%= sort === 'oldest' ? 'selected' : '' %>>오래된순</option>
+            <option value="likes"    <%= sort === 'likes' ? 'selected' : '' %>>좋아요 많은순</option>
+            <option value="comments" <%= sort === 'comments' ? 'selected' : '' %>>댓글 많은순</option>
+            <option value="hits"     <%= sort === 'hits' ? 'selected' : '' %>>조회수 많은순</option>
+        </select>
+        <% if (q) { %><a href="/Board/<%= type %>?sort=<%= sort %>">[검색 해제]</a><% } %>
+    </form>
+    <% if (q) { %>
+        <p>'<%= q %>' 검색 결과: <%= totalCount %>개</p>
+    <% } %>
+
     <table>
         <tr>
             <th>글 번호</th>
@@ -17,37 +55,41 @@
             <th>제목</th>
             <th>작성일</th>
             <th>조회수</th>
+            <th>좋아요</th>
+            <th>댓글</th>
         </tr>
-        <% for (let i = 0; i <rows.length; i++) {
+        <% if (rows.length === 0) { %>
+        <tr><td colspan="7">글이 없습니다.</td></tr>
+        <% } %>
+        <% for (let i = 0; i < rows.length; i++) {
             let row = rows[i];
         %>
-        <tr>
-            <td><%=row.idx %></td>
-            <td><%=row.userid %></td>
-            <td><a href="/Board/view/<%=row.idx %>"><%=row.title %></a></td>
-            <td><%=row.reg_date %></td>
-            <td><%=row.hit %></td>
+        <tr class="row" onclick="location.href='/Board/view/<%= row.idx %>?page=<%= page %>'">
+            <td><%= row.idx %></td>
+            <td><%= row.userid %></td>
+            <td><%= row.title %></td>
+            <td><%= row.reg_date %></td>
+            <td><%= row.hit %></td>
+            <td><%= row.likeCount %></td>
+            <td><%= row.commentCount %></td>
         </tr>
         <% } %>
     </table>
+
     <%
-        let prev = page -1; 
-        let next = page +1;
+        let prev = page - 1;
+        let next = page + 1;
+        //페이지를 넘겨도 검색어와 정렬이 유지되도록 주소 뒤에 붙임
+        const qs = 'q=' + encodeURIComponent(q) + '&field=' + field + '&sort=' + sort;
     %>
     <table>
         <tr>
-            <td width ="33%">
-                <% if(prev >= 0) { %>
-            <a href ="/Board/list/<%= prev %>">[이전]</a>
-            <% } %>
+            <td width="33%">
+                <% if (prev >= 0) { %><a href="/Board/<%= type %>/<%= prev %>?<%= qs %>">[이전]</a><% } %>
             </td>
-            <td width ="34%">
-            <a href="/Board/write">글쓰기</a>
             </td>
-            <td width ="33%">
-                <% if(next < totalPage) { %>
-            <a href ="/Board/list/<%= next %>">[다음]</a>
-            <% } %>
+            <td width="33%">
+                <% if (next < totalPage) { %><a href="/Board/<%= type %>/<%= next %>?<%= qs %>">[다음]</a><% } %>
             </td>
         </tr>
     </table>
